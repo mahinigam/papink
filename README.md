@@ -2,6 +2,8 @@
 
 **A quiet, offline-first e-reader for EPUB and PDF books, rendered as paper and ink.**
 
+**Live app:** https://papink.vercel.app
+
 Papink runs completely in your browser and installs as a standalone app on desktop and Android. Your books, reading progress, bookmarks, highlights, and margin notes never leave your device.
 
 ---
@@ -25,12 +27,12 @@ Papink runs completely in your browser and installs as a standalone app on deskt
 ## Onboarding & Usage Guide
 
 ### 1. Desktop / Laptop (Chrome, Edge, Safari)
-1. Open the app URL in your browser.
+1. Open **https://papink.vercel.app** in your browser.
 2. **Try it immediately**: Click **Try a sample book** on the empty shelf to load *The Quiet Cartographer* and see the **Welcome to Papink** quick guide, or drag and drop any `.epub` or `.pdf` file onto the shelf.
 3. **Install as a standalone app** (optional, Chrome/Edge): Click the **Install** icon on the right side of the address bar. Once `"Papink is ready offline."` appears, Papink works offline even with no internet connection.
 
 ### 2. Android Phone (Installed PWA)
-1. Open your deployed HTTPS URL in **Chrome on Android**.
+1. Open **https://papink.vercel.app** in **Chrome on Android**.
 2. Tap **⋮ (Menu) → Add to Home screen → Install** (or accept Chrome's install banner).
 3. Launch **Papink** from your home screen—it opens full-screen without a browser bar.
 4. Tap **Drop a book here** to pick any `.epub` or `.pdf` from **Downloads**, **Files**, or **Google Drive**.
