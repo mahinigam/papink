@@ -45,6 +45,7 @@ Papink runs completely in your browser and installs as a standalone app on deskt
 | Action | Touch / Mouse | Keyboard |
 | --- | --- | --- |
 | Toggle reader toolbar | Tap center of page | `Escape` (closes open sheets/popovers) |
+| Quiet Study fullscreen | Tap **Expand** icon in top bar | `F` (or `Esc` to exit) |
 | Adjust frontlight | Slide up/down along the **left edge** | `Alt + ↑` / `Alt + ↓` |
 | Quick light presets | Tap **Sun** icon in top bar | — |
 | Define / Highlight / Note | Select text in an EPUB | — |

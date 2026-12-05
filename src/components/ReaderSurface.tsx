@@ -12,14 +12,18 @@ import {
   Bookmark,
   Highlighter,
   ListTree,
+  Maximize2,
+  Minimize2,
   Search,
   Sun,
   Type,
 } from 'lucide-react'
 import { useEdgeBrightnessGesture } from '../hooks/useEdgeBrightnessGesture'
+import { useFullscreen } from '../hooks/useFullscreen'
 import { usePaperTheme } from '../hooks/usePaperTheme'
 import type { TocEntry } from '../lib/epub'
 import { useSettings } from '../store/settings'
+import { useToasts } from '../store/toast'
 import type { BookLocation, BookMeta, FooterMode } from '../types'
 import { FrontlightHud } from './FrontlightHud'
 import { NotebookSheet } from './NotebookSheet'
@@ -86,6 +90,13 @@ export function ReaderSurface({
   const setSetting = useSettings((state) => state.set)
   const setBrightness = useSettings((state) => state.setBrightness)
   const setOnboarded = useSettings((state) => state.setOnboarded)
+  const pushToast = useToasts((state) => state.push)
+  const {
+    supported: fullscreenSupported,
+    isFullscreen,
+    toggle: toggleFullscreen,
+    exit: exitFullscreen,
+  } = useFullscreen()
 
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [tocOpen, setTocOpen] = useState(false)
@@ -170,6 +181,39 @@ export function ReaderSurface({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [setBrightness, flashHud])
 
+  const handleToggleFullscreen = useCallback(() => {
+    void toggleFullscreen().then((entered) => {
+      if (entered) pushToast('Quiet Study · Press F or Esc to exit')
+    })
+  }, [toggleFullscreen, pushToast])
+
+  useEffect(() => {
+    if (!fullscreenSupported) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      if (event.key !== 'f' && event.key !== 'F') return
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+          target.closest('dialog[open]'))
+      ) {
+        return
+      }
+      event.preventDefault()
+      handleToggleFullscreen()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [fullscreenSupported, handleToggleFullscreen])
+
+  useEffect(
+    () => () => {
+      void exitFullscreen()
+    },
+    [exitFullscreen],
+  )
+
   const handleScroll = (event: UIEvent<HTMLDivElement>) => {
     const top = event.currentTarget.scrollTop
     const delta = top - lastTop.current
@@ -253,6 +297,7 @@ export function ReaderSurface({
       className="reader-root"
       style={style}
       data-paper={settings.paper}
+      data-fullscreen={isFullscreen ? 'true' : 'false'}
       data-gesture-dragging={isDragging ? 'true' : 'false'}
     >
       <div
@@ -397,6 +442,24 @@ export function ReaderSurface({
             >
               <Type size={17} />
             </button>
+            {fullscreenSupported ? (
+              <button
+                type="button"
+                className={`chrome-btn ${chromeVisible ? 'pointer-events-auto' : 'pointer-events-none'}`}
+                onClick={handleToggleFullscreen}
+                aria-label={
+                  isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'
+                }
+                aria-pressed={isFullscreen}
+                onFocus={showChrome}
+              >
+                {isFullscreen ? (
+                  <Minimize2 size={16} />
+                ) : (
+                  <Maximize2 size={16} />
+                )}
+              </button>
+            ) : null}
           </div>
 
           <QuickLightPopover
