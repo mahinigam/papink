@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, HelpCircle, Loader2, Trash2 } from 'lucide-react'
+import { BookOpen, HelpCircle, Loader2, RefreshCw, Trash2 } from 'lucide-react'
 import { usePaperTheme } from '../hooks/usePaperTheme'
 import { useLibrary } from '../store/library'
+import { usePwa } from '../store/pwa'
 import { useToasts } from '../store/toast'
 import type { BookMeta } from '../types'
 import { OnboardingDialog } from './OnboardingDialog'
@@ -16,6 +17,12 @@ export function Library({ onOpen }: { onOpen: (id: string) => void }) {
   const remove = useLibrary((state) => state.remove)
   const importing = useLibrary((state) => state.importing)
   const pushToast = useToasts((state) => state.push)
+  const pwaChecking = usePwa((state) => state.checking)
+  const pwaInstalling = usePwa((state) => state.installing)
+  const pwaProgress = usePwa((state) => state.installProgress)
+  const pwaStatus = usePwa((state) => state.statusMessage)
+  const pwaNeedRefresh = usePwa((state) => state.needRefresh)
+  const checkForUpdates = usePwa((state) => state.checkForUpdates)
   const { style } = usePaperTheme()
   const [confirming, setConfirming] = useState<BookMeta | null>(null)
   const [guideOpen, setGuideOpen] = useState(false)
@@ -76,6 +83,21 @@ export function Library({ onOpen }: { onOpen: (id: string) => void }) {
                 </p>
                 <button
                   type="button"
+                  onClick={() => void checkForUpdates()}
+                  disabled={pwaChecking || pwaInstalling}
+                  className="chrome-btn"
+                  aria-label="Check for updates"
+                  title="Check for updates"
+                >
+                  <RefreshCw
+                    size={15}
+                    className={
+                      pwaChecking || pwaInstalling ? 'animate-spin' : undefined
+                    }
+                  />
+                </button>
+                <button
+                  type="button"
                   onClick={() => setGuideOpen(true)}
                   className="chrome-btn"
                   aria-label="Reading guide"
@@ -91,6 +113,45 @@ export function Library({ onOpen }: { onOpen: (id: string) => void }) {
                 background: 'color-mix(in srgb, var(--ink) 12%, transparent)',
               }}
             />
+            {pwaChecking || pwaInstalling || pwaStatus ? (
+              <div className="mt-3 flex flex-col gap-1.5">
+                <div
+                  className="flex items-center justify-between text-xs tabular-nums"
+                  style={{ color: 'var(--ink-soft)' }}
+                >
+                  <span>
+                    {pwaStatus ??
+                      (pwaNeedRefresh
+                        ? 'Update ready to install.'
+                        : 'Checking…')}
+                  </span>
+                  {pwaChecking || pwaInstalling ? (
+                    <span>{Math.round(pwaProgress * 100)}%</span>
+                  ) : null}
+                </div>
+                {pwaChecking || pwaInstalling ? (
+                  <div
+                    className="h-1.5 w-full overflow-hidden rounded-full"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(pwaProgress * 100)}
+                    style={{
+                      background:
+                        'color-mix(in srgb, var(--ink) 12%, transparent)',
+                    }}
+                  >
+                    <div
+                      className="h-full rounded-full transition-all duration-150"
+                      style={{
+                        width: `${Math.round(pwaProgress * 100)}%`,
+                        background: 'var(--ink)',
+                      }}
+                    />
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </header>
 
           <UploadDropzone />

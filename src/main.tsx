@@ -9,6 +9,8 @@ import App from './App'
 import './index.css'
 import { usePwa } from './store/pwa'
 
+let lastForegroundCheck = 0
+
 const updateSW = registerSW({
   immediate: true,
   onNeedRefresh() {
@@ -16,6 +18,18 @@ const updateSW = registerSW({
   },
   onOfflineReady() {
     usePwa.getState().setOfflineReady(true)
+  },
+  onRegisteredSW(_swUrl, registration) {
+    if (!registration) return
+    usePwa.getState().setRegistration(registration)
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return
+      const now = Date.now()
+      if (now - lastForegroundCheck < 30_000) return
+      lastForegroundCheck = now
+      void registration.update().catch(() => {})
+    })
   },
 })
 

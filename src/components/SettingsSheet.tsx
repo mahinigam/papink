@@ -1,7 +1,8 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
-import { BookA, Download, RotateCcw, Trash2, X } from 'lucide-react'
+import { BookA, Download, RefreshCw, RotateCcw, Trash2, X } from 'lucide-react'
 import { FONT_OPTIONS, PAPER_ORDER, PAPERS } from '../lib/papers'
 import { useDictionary } from '../store/dictionary'
+import { usePwa } from '../store/pwa'
 import { useSettings } from '../store/settings'
 import { useToasts } from '../store/toast'
 import { DictionaryDialog } from './DictionaryDialog'
@@ -24,6 +25,11 @@ export function SettingsSheet({
   const dictInit = useDictionary((s) => s.init)
   const dictDownload = useDictionary((s) => s.download)
   const dictRemove = useDictionary((s) => s.remove)
+  const pwaChecking = usePwa((s) => s.checking)
+  const pwaInstalling = usePwa((s) => s.installing)
+  const pwaProgress = usePwa((s) => s.installProgress)
+  const pwaStatus = usePwa((s) => s.statusMessage)
+  const checkForUpdates = usePwa((s) => s.checkForUpdates)
 
   useEffect(() => {
     if (open) void dictInit()
@@ -322,6 +328,57 @@ export function SettingsSheet({
               >
                 <Download size={13} />
                 Download
+              </button>
+            </div>
+          )}
+        </Section>
+
+        <Section title="App Updates">
+          {pwaChecking || pwaInstalling ? (
+            <div>
+              <div className="mb-1.5 flex items-center justify-between text-xs tabular-nums">
+                <span>{pwaStatus ?? 'Updating…'}</span>
+                <span>{Math.round(pwaProgress * 100)}%</span>
+              </div>
+              <div
+                className="h-1.5 w-full overflow-hidden rounded-full"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(pwaProgress * 100)}
+                style={{
+                  background:
+                    'color-mix(in srgb, var(--ink) 12%, transparent)',
+                }}
+              >
+                <div
+                  className="h-full rounded-full transition-all duration-150"
+                  style={{
+                    width: `${Math.round(pwaProgress * 100)}%`,
+                    background: 'var(--ink)',
+                  }}
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-3">
+              <div className="text-xs">
+                <div>Papink PWA</div>
+                <div style={{ color: 'var(--ink-soft)' }}>
+                  {pwaStatus ?? 'Check Vercel for the latest release'}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void checkForUpdates()}
+                className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium"
+                style={{
+                  borderColor:
+                    'color-mix(in srgb, var(--ink) 16%, transparent)',
+                }}
+              >
+                <RefreshCw size={13} />
+                Check for updates
               </button>
             </div>
           )}
