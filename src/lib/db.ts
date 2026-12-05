@@ -1,5 +1,12 @@
 import { openDB, type DBSchema } from 'idb'
-import type { Annotation, BookFile, BookMeta, Bookmark } from '../types'
+import type {
+  Annotation,
+  BookFile,
+  BookMeta,
+  Bookmark,
+  DictMeta,
+  DictRecord,
+} from '../types'
 
 interface PapinkDB extends DBSchema {
   books: {
@@ -21,9 +28,13 @@ interface PapinkDB extends DBSchema {
     value: Bookmark
     indexes: { 'by-book': string }
   }
+  dict: {
+    key: string
+    value: DictMeta | Record<string, DictRecord>
+  }
 }
 
-const dbPromise = openDB<PapinkDB>('papink', 2, {
+const dbPromise = openDB<PapinkDB>('papink', 3, {
   upgrade(db, oldVersion) {
     if (oldVersion < 1) {
       const books = db.createObjectStore('books', { keyPath: 'id' })
@@ -37,6 +48,9 @@ const dbPromise = openDB<PapinkDB>('papink', 2, {
       annotations.createIndex('by-book', 'bookId')
       const bookmarks = db.createObjectStore('bookmarks', { keyPath: 'id' })
       bookmarks.createIndex('by-book', 'bookId')
+    }
+    if (oldVersion < 3) {
+      db.createObjectStore('dict')
     }
   },
 })
@@ -129,4 +143,36 @@ export async function putBookmark(bookmark: Bookmark): Promise<void> {
 export async function deleteBookmark(id: string): Promise<void> {
   const db = await dbPromise
   await db.delete('bookmarks', id)
+}
+
+export async function getDictMeta(): Promise<DictMeta | undefined> {
+  const db = await dbPromise
+  return (await db.get('dict', '__meta__')) as DictMeta | undefined
+}
+
+export async function putDictMeta(meta: DictMeta): Promise<void> {
+  const db = await dbPromise
+  await db.put('dict', meta, '__meta__')
+}
+
+export async function putDictShard(
+  shard: string,
+  data: Record<string, DictRecord>,
+): Promise<void> {
+  const db = await dbPromise
+  await db.put('dict', data, `shard:${shard}`)
+}
+
+export async function getDictShard(
+  shard: string,
+): Promise<Record<string, DictRecord> | undefined> {
+  const db = await dbPromise
+  return (await db.get('dict', `shard:${shard}`)) as
+    | Record<string, DictRecord>
+    | undefined
+}
+
+export async function clearDict(): Promise<void> {
+  const db = await dbPromise
+  await db.clear('dict')
 }

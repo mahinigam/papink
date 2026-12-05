@@ -1,8 +1,10 @@
-import { useId, type ReactNode } from 'react'
-import { RotateCcw, X } from 'lucide-react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
+import { BookA, Download, RotateCcw, Trash2, X } from 'lucide-react'
 import { FONT_OPTIONS, PAPER_ORDER, PAPERS } from '../lib/papers'
+import { useDictionary } from '../store/dictionary'
 import { useSettings } from '../store/settings'
 import { useToasts } from '../store/toast'
+import { DictionaryDialog } from './DictionaryDialog'
 import { Sheet } from './Sheet'
 
 export function SettingsSheet({
@@ -15,6 +17,17 @@ export function SettingsSheet({
   const settings = useSettings()
   const push = useToasts((state) => state.push)
   const titleId = useId()
+  const [dictOpen, setDictOpen] = useState(false)
+  const dictStatus = useDictionary((s) => s.status)
+  const dictProgress = useDictionary((s) => s.progress)
+  const dictEntries = useDictionary((s) => s.totalEntries)
+  const dictInit = useDictionary((s) => s.init)
+  const dictDownload = useDictionary((s) => s.download)
+  const dictRemove = useDictionary((s) => s.remove)
+
+  useEffect(() => {
+    if (open) void dictInit()
+  }, [open, dictInit])
 
   return (
     <Sheet open={open} onClose={onClose} side="right" labelledBy={titleId}>
@@ -136,40 +149,6 @@ export function SettingsSheet({
             checked={settings.bionic}
             onChange={(value) => settings.set('bionic', value)}
           />
-          <div className="mt-3">
-            <div className="mb-1.5 text-xs">Layout</div>
-            <div
-              className="grid grid-cols-2 gap-1 rounded-xl p-1"
-              style={{
-                background: 'color-mix(in srgb, var(--ink) 6%, transparent)',
-              }}
-            >
-              {(
-                [
-                  { id: 'scroll', label: 'Scroll' },
-                  { id: 'paginated', label: 'Paginated' },
-                ] as const
-              ).map((mode) => (
-                <button
-                  key={mode.id}
-                  type="button"
-                  aria-pressed={settings.readingMode === mode.id}
-                  onClick={() => settings.set('readingMode', mode.id)}
-                  className="rounded-lg px-2 py-1.5 text-[0.72rem] transition-colors"
-                  style={
-                    settings.readingMode === mode.id
-                      ? {
-                          background: 'var(--paper)',
-                          boxShadow: '0 1px 2px rgba(0,0,0,.12)',
-                        }
-                      : { color: 'var(--ink-soft)' }
-                  }
-                >
-                  {mode.label}
-                </button>
-              ))}
-            </div>
-          </div>
         </Section>
 
         <Section title="Light">
@@ -266,6 +245,88 @@ export function SettingsSheet({
           />
         </Section>
 
+        <Section title="Offline Dictionary">
+          {dictStatus === 'ready' ? (
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs">
+                <div>Open English Wordnet 2025+</div>
+                <div style={{ color: 'var(--ink-soft)' }}>
+                  {dictEntries.toLocaleString()} words · Ready offline
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setDictOpen(true)}
+                  className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs"
+                  style={{
+                    borderColor:
+                      'color-mix(in srgb, var(--ink) 16%, transparent)',
+                  }}
+                >
+                  <BookA size={13} />
+                  Open
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void dictRemove()}
+                  className="chrome-btn"
+                  aria-label="Remove offline dictionary"
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
+            </div>
+          ) : dictStatus === 'downloading' ? (
+            <div>
+              <div className="mb-1.5 flex items-center justify-between text-xs tabular-nums">
+                <span>Downloading dictionary…</span>
+                <span>{Math.round(dictProgress * 100)}%</span>
+              </div>
+              <div
+                className="h-1.5 w-full overflow-hidden rounded-full"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(dictProgress * 100)}
+                style={{
+                  background:
+                    'color-mix(in srgb, var(--ink) 12%, transparent)',
+                }}
+              >
+                <div
+                  className="h-full rounded-full transition-all duration-150"
+                  style={{
+                    width: `${Math.round(dictProgress * 100)}%`,
+                    background: 'var(--ink)',
+                  }}
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-3">
+              <div className="text-xs">
+                <div>152,000+ modern English words</div>
+                <div style={{ color: 'var(--ink-soft)' }}>
+                  8.2 MB · Stored on this device
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void dictDownload()}
+                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium"
+                style={{
+                  background: 'var(--ink)',
+                  color: 'var(--paper)',
+                }}
+              >
+                <Download size={13} />
+                Download
+              </button>
+            </div>
+          )}
+        </Section>
+
         <button
           type="button"
           onClick={() => {
@@ -281,6 +342,10 @@ export function SettingsSheet({
           <RotateCcw size={13} /> Reset to defaults
         </button>
       </div>
+      <DictionaryDialog
+        open={dictOpen}
+        onClose={() => setDictOpen(false)}
+      />
     </Sheet>
   )
 }

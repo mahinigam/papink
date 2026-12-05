@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Copy, MessageSquarePlus, Trash2, X } from 'lucide-react'
+import { BookA, Copy, MessageSquarePlus, Trash2, X } from 'lucide-react'
 import type { Annotation, HighlightColor } from '../types'
 
 const COLORS: { id: HighlightColor; label: string; swatch: string }[] = [
@@ -30,6 +30,7 @@ interface SelectionBarProps {
   onUpdate: (id: string, patch: { color?: HighlightColor; note?: string }) => void
   onDelete: (id: string) => void
   onCopy: (text: string) => void
+  onDefine?: (word: string) => void
   onClose: () => void
 }
 
@@ -39,6 +40,7 @@ export function SelectionBar({
   onUpdate,
   onDelete,
   onCopy,
+  onDefine,
   onClose,
 }: SelectionBarProps) {
   const initialNote =
@@ -172,6 +174,21 @@ export function SelectionBar({
             <MessageSquarePlus size={13} />
             <span>Note</span>
           </button>
+
+          {onDefine && quote.trim().split(/\s+/).length <= 3 ? (
+            <button
+              type="button"
+              onClick={() => {
+                onDefine(quote.trim())
+                onClose()
+              }}
+              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[0.72rem] hover:opacity-75"
+              aria-label="Define word"
+            >
+              <BookA size={13} />
+              <span>Define</span>
+            </button>
+          ) : null}
 
           <button
             type="button"

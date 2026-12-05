@@ -26,8 +26,6 @@ export type PaperId = 'carta' | 'cream' | 'kraft' | 'sage' | 'night'
 
 export type FontId = 'literata' | 'newsreader' | 'system'
 
-export type ReadingMode = 'scroll' | 'paginated'
-
 export type FooterMode = 'percent' | 'chapterTime' | 'bookTime'
 
 export type HighlightColor = 'amber' | 'sage' | 'rose' | 'ink'
@@ -71,7 +69,6 @@ export interface ReaderSettings {
   lineHeight: number
   measure: number
   justify: boolean
-  readingMode: ReadingMode
   footerMode: FooterMode
   warmth: number
   brightness: number
@@ -89,4 +86,39 @@ export interface ReaderSettings {
   focusRuler: boolean
   bionic: boolean
   onboarded: boolean
+}
+
+export interface DictDef {
+  d: string
+  ex?: string[]
+  syn?: string[]
+}
+
+export interface DictMeaning {
+  pos: string
+  defs: DictDef[]
+}
+
+export interface DictEntry {
+  w?: string
+  p?: string
+  m: DictMeaning[]
+}
+
+export interface DictRedirect {
+  to: string
+}
+
+export type DictRecord = DictEntry | DictRedirect
+
+export interface DictMeta {
+  version: string
+  totalEntries: number
+  totalBytes: number
+  downloadedAt: number
+}
+
+export interface DictLookupResult {
+  word: string
+  entry: DictEntry
 }

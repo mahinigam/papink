@@ -47,7 +47,6 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   lineHeight: 1.7,
   measure: 34,
   justify: true,
-  readingMode: 'paginated',
   footerMode: 'percent',
   warmth: 0.18,
   brightness: 0.86,

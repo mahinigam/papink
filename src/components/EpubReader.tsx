@@ -4,10 +4,8 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type UIEvent,
 } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { parseEpub, type ParsedEpub } from '../lib/epub'
 import { countWords, formatMinutesLeft, stripHtml } from '../lib/text'
 import { useAnnotations } from '../store/annotations'
@@ -16,6 +14,7 @@ import { useSettings } from '../store/settings'
 import { useToasts } from '../store/toast'
 import type { Annotation, BookLocation, BookMeta } from '../types'
 import { useWakeLock } from '../hooks/useWakeLock'
+import { DictionaryDialog } from './DictionaryDialog'
 import { ReaderState } from './ReaderState'
 import { ReaderSurface } from './ReaderSurface'
 import type { SearchHit } from './SearchSheet'
@@ -35,10 +34,8 @@ export function EpubReader({ book, blob, onClose }: EpubReaderProps) {
   const [progress, setProgress] = useState(book.percent ?? 0)
   const [activeSection, setActiveSection] = useState(0)
   const [activeRatio, setActiveRatio] = useState(0)
-  const [flashKey, setFlashKey] = useState(0)
-  const [pageInfo, setPageInfo] = useState({ current: 1, total: 1 })
-  const [pageLayout, setPageLayout] = useState({ colWidth: 600, padX: 28 })
   const [selection, setSelection] = useState<SelectionTarget | null>(null)
+  const [dictWord, setDictWord] = useState<string | null>(null)
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const sectionEls = useRef(new Map<number, HTMLElement>())
@@ -52,7 +49,6 @@ export function EpubReader({ book, blob, onClose }: EpubReaderProps) {
 
   const saveLocation = useLibrary((state) => state.saveLocation)
   const justify = useSettings((state) => state.justify)
-  const readingMode = useSettings((state) => state.readingMode)
   const bionic = useSettings((state) => state.bionic)
   const wakeLock = useSettings((state) => state.wakeLock)
   const pushToast = useToasts((state) => state.push)
@@ -168,51 +164,6 @@ export function EpubReader({ book, blob, onClose }: EpubReaderProps) {
     [book.id, saveLocation],
   )
 
-  const syncPaginatedMetrics = useCallback(() => {
-    const scroller = scrollRef.current
-    if (!scroller || readingMode !== 'paginated' || !parsed) return
-    const stride = Math.max(1, scroller.clientWidth)
-    const total = Math.max(1, Math.round(scroller.scrollWidth / stride))
-    const current = Math.min(
-      total - 1,
-      Math.max(0, Math.round(scroller.scrollLeft / stride)),
-    )
-    setPageInfo({ current: current + 1, total })
-
-    const scrollerRect = scroller.getBoundingClientRect()
-    const midX = scrollerRect.left + stride * 0.5
-    let foundSection = 0
-    for (let i = 0; i < parsed.sections.length; i++) {
-      const el = sectionEls.current.get(i)
-      if (!el) continue
-      const rect = el.getBoundingClientRect()
-      if (rect.left <= midX) foundSection = i
-      else break
-    }
-    const overall = total > 1 ? current / (total - 1) : 1
-    persistProgress(foundSection, 0, overall)
-  }, [parsed, persistProgress, readingMode])
-
-  // Measure viewport for paginated column sizing.
-  useEffect(() => {
-    const scroller = scrollRef.current
-    if (!scroller || readingMode !== 'paginated') return
-
-    const updateLayout = () => {
-      const width = scroller.clientWidth
-      if (!width) return
-      const padX = Math.max(20, Math.min(48, Math.round(width * 0.06)))
-      const colWidth = Math.max(240, width - padX * 2)
-      setPageLayout({ colWidth, padX })
-      requestAnimationFrame(syncPaginatedMetrics)
-    }
-
-    updateLayout()
-    const observer = new ResizeObserver(updateLayout)
-    observer.observe(scroller)
-    return () => observer.disconnect()
-  }, [readingMode, parsed, syncPaginatedMetrics])
-
   // Restore the saved position once layout (and fonts) have settled.
   useEffect(() => {
     if (!parsed) return
@@ -227,22 +178,14 @@ export function EpubReader({ book, blob, onClose }: EpubReaderProps) {
       if (!element) return
       const base = scroller.getBoundingClientRect()
       const rect = element.getBoundingClientRect()
-      if (readingMode === 'paginated') {
-        const stride = Math.max(1, scroller.clientWidth)
-        const offsetLeft = scroller.scrollLeft + rect.left - base.left
-        const targetPage = Math.max(0, Math.floor(offsetLeft / stride))
-        scroller.scrollLeft = targetPage * stride
-        syncPaginatedMetrics()
-      } else {
-        scroller.scrollTop = Math.max(
-          0,
-          scroller.scrollTop +
-            rect.top -
-            base.top +
-            location.ratio * element.offsetHeight -
-            8,
-        )
-      }
+      scroller.scrollTop = Math.max(
+        0,
+        scroller.scrollTop +
+          rect.top -
+          base.top +
+          location.ratio * element.offsetHeight -
+          8,
+      )
     }
 
     const frame = requestAnimationFrame(() => {
@@ -256,11 +199,10 @@ export function EpubReader({ book, blob, onClose }: EpubReaderProps) {
       cancelled = true
       cancelAnimationFrame(frame)
     }
-  }, [parsed, book.location, readingMode, syncPaginatedMetrics])
+  }, [parsed, book.location])
 
   const handleScroll = useCallback(
     (event: UIEvent<HTMLDivElement>) => {
-      if (readingMode === 'paginated') return
       const scroller = event.currentTarget
       if (ticking.current) return
       ticking.current = true
@@ -299,53 +241,8 @@ export function EpubReader({ book, blob, onClose }: EpubReaderProps) {
         persistProgress(index, ratio, overall)
       })
     },
-    [parsed, persistProgress, readingMode],
+    [parsed, persistProgress],
   )
-
-  const turnPage = useCallback(
-    (delta: -1 | 1): boolean => {
-      const scroller = scrollRef.current
-      if (!scroller || readingMode !== 'paginated') return false
-      setSelection(null)
-      const stride = Math.max(1, scroller.clientWidth)
-      const maxPage = Math.max(0, Math.round(scroller.scrollWidth / stride) - 1)
-      const current = Math.round(scroller.scrollLeft / stride)
-      const next = Math.min(maxPage, Math.max(0, current + delta))
-      if (next === current) return false
-      scroller.scrollLeft = next * stride
-      setFlashKey((v) => v + 1)
-      syncPaginatedMetrics()
-      return true
-    },
-    [readingMode, syncPaginatedMetrics],
-  )
-
-  useEffect(() => {
-    if (readingMode !== 'paginated') return
-    const onKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null
-      if (
-        target &&
-        (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
-          target.closest('dialog[open]'))
-      ) {
-        return
-      }
-      if (
-        event.key === 'ArrowRight' ||
-        event.key === 'PageDown' ||
-        event.key === ' '
-      ) {
-        event.preventDefault()
-        turnPage(1)
-      } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
-        event.preventDefault()
-        turnPage(-1)
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [readingMode, turnPage])
 
   // Flush the reading position if the reader closes before the debounce fires.
   useEffect(() => {
@@ -362,28 +259,16 @@ export function EpubReader({ book, blob, onClose }: EpubReaderProps) {
     }
   }, [book.id, saveLocation])
 
-  const scrollToElement = useCallback(
-    (el: HTMLElement) => {
-      const scroller = scrollRef.current
-      if (!scroller) return
-      const base = scroller.getBoundingClientRect()
-      const rect = el.getBoundingClientRect()
-      if (readingMode === 'paginated') {
-        const stride = Math.max(1, scroller.clientWidth)
-        const offsetLeft = scroller.scrollLeft + rect.left - base.left
-        const targetPage = Math.max(0, Math.floor(offsetLeft / stride))
-        scroller.scrollLeft = targetPage * stride
-        setFlashKey((v) => v + 1)
-        syncPaginatedMetrics()
-      } else {
-        scroller.scrollTo({
-          top: Math.max(0, scroller.scrollTop + rect.top - base.top - 20),
-          behavior: 'auto',
-        })
-      }
-    },
-    [readingMode, syncPaginatedMetrics],
-  )
+  const scrollToElement = useCallback((el: HTMLElement) => {
+    const scroller = scrollRef.current
+    if (!scroller) return
+    const base = scroller.getBoundingClientRect()
+    const rect = el.getBoundingClientRect()
+    scroller.scrollTo({
+      top: Math.max(0, scroller.scrollTop + rect.top - base.top - 20),
+      behavior: 'auto',
+    })
+  }, [])
 
   const scrollToAnchor = useCallback(
     (anchor: string): boolean => {
@@ -513,39 +398,6 @@ export function EpubReader({ book, blob, onClose }: EpubReaderProps) {
     )
   }
 
-  const paginatedBottomBar =
-    readingMode === 'paginated' ? (
-      <div
-        className="flex items-center gap-1 rounded-full border px-2 py-1 backdrop-blur-md"
-        style={{
-          background: 'color-mix(in srgb, var(--paper) 76%, transparent)',
-          borderColor: 'color-mix(in srgb, var(--ink) 12%, transparent)',
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => turnPage(-1)}
-          disabled={pageInfo.current <= 1}
-          className="rounded-full p-1.5 disabled:opacity-30"
-          aria-label="Previous page"
-        >
-          <ChevronLeft size={16} />
-        </button>
-        <span className="px-2 text-[0.72rem] tabular-nums">
-          {pageInfo.current} / {pageInfo.total}
-        </span>
-        <button
-          type="button"
-          onClick={() => turnPage(1)}
-          disabled={pageInfo.current >= pageInfo.total}
-          className="rounded-full p-1.5 disabled:opacity-30"
-          aria-label="Next page"
-        >
-          <ChevronRight size={16} />
-        </button>
-      </div>
-    ) : undefined
-
   return (
     <>
       <ReaderSurface
@@ -553,25 +405,17 @@ export function EpubReader({ book, blob, onClose }: EpubReaderProps) {
         progress={progress}
         onClose={onClose}
         scrollRef={scrollRef}
-        scrollClassName={
-          readingMode === 'paginated' ? 'reader-paginated' : 'reader-scroll'
-        }
         onScroll={handleScroll}
-        onTapZone={(zone) => {
+        onTapZone={() => {
           if (selection) {
             setSelection(null)
             return true
           }
-          if (readingMode !== 'paginated') return false
-          if (zone === 'left') return turnPage(-1)
-          if (zone === 'right') return turnPage(1)
           return false
         }}
         toc={parsed.toc}
         activeSection={activeSection}
         onSelectToc={(entry) => scrollToSection(entry.section, entry.anchor)}
-        bottomBar={paginatedBottomBar}
-        flashKey={flashKey}
         bookmarked={isBookmarked}
         onToggleBookmark={() => void handleToggleBookmark()}
         onSearch={handleSearch}
@@ -583,22 +427,7 @@ export function EpubReader({ book, blob, onClose }: EpubReaderProps) {
         chapterTimeText={chapterTimeText}
         bookTimeText={bookTimeText}
       >
-        <div
-          className={
-            readingMode === 'paginated'
-              ? 'reader-prose-paginated'
-              : 'reader-prose'
-          }
-          lang={parsed.language || 'en'}
-          style={
-            readingMode === 'paginated'
-              ? ({
-                  '--page-col-width': `${pageLayout.colWidth}px`,
-                  '--page-pad-x': `${pageLayout.padX}px`,
-                } as CSSProperties)
-              : undefined
-          }
-        >
+        <div className="reader-prose" lang={parsed.language || 'en'}>
           {parsed.sections.map((section, index) => (
             <section
               key={section.id || index}
@@ -655,9 +484,16 @@ export function EpubReader({ book, blob, onClose }: EpubReaderProps) {
             void navigator.clipboard?.writeText(text)
             pushToast('Copied quote.')
           }}
+          onDefine={(word) => setDictWord(word)}
           onClose={() => setSelection(null)}
         />
       ) : null}
+
+      <DictionaryDialog
+        open={dictWord !== null}
+        initialWord={dictWord ?? ''}
+        onClose={() => setDictWord(null)}
+      />
     </>
   )
 }

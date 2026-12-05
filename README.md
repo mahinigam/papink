@@ -11,8 +11,8 @@ Papink runs completely in your browser and installs as a standalone app on deskt
 ## Features
 
 - **Authentic Front-Lit E-Ink Physics**: Five tactile paper stocks (`Carta`, `Cream`, `Kraft`, `Sage`, `Night`) with Weber–Fechner frontlight response, bezel LED diffusion, subtle paper grain, ink-bleed typography, and smooth circadian evening warmth.
-- **Kobo & Kindle Ergonomics**:
-  - **Paginated reading** (default) with left/right tap zones, keyboard page turns, and subtle e-ink refresh flashes—or switch to **Scroll** mode anytime.
+- **Kindle-Class Reading & Study Tools**:
+  - **Offline English Dictionary (2025 Edition)**: 152,000+ modern words, IPA pronunciations, definitions, usage examples, and synonyms—downloadable once (~8.2 MB) with a live progress bar and stored in IndexedDB for instant offline lookups.
   - **Left-edge brightness swipe** to dim or brighten on the fly without leaving your page.
   - **Quick Light Popover** (`Sun` icon) with **Daylight**, **Lamp**, and **Bedtime** presets.
   - **Pace tracking**: tap the bottom progress readout to cycle between `%`, time left in chapter, and time left in book.
@@ -44,11 +44,10 @@ Papink runs completely in your browser and installs as a standalone app on deskt
 
 | Action | Touch / Mouse | Keyboard |
 | --- | --- | --- |
-| Turn page (Paginated) | Tap left `24%` or right `24%` | `←` / `→` / `Space` / `PageUp` / `PageDown` |
 | Toggle reader toolbar | Tap center of page | `Escape` (closes open sheets/popovers) |
 | Adjust frontlight | Slide up/down along the **left edge** | `Alt + ↑` / `Alt + ↓` |
 | Quick light presets | Tap **Sun** icon in top bar | — |
-| Highlight / Margin note | Select text in an EPUB | — |
+| Define / Highlight / Note | Select text in an EPUB | — |
 | Switch pace readout | Tap `%` in bottom footer | — |
 
 ---

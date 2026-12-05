@@ -15,9 +15,9 @@ const TIPS = [
   },
   {
     Icon: BookOpen,
-    title: 'Scroll or paginated pages',
+    title: 'Quiet, distraction-free reading',
     detail:
-      'Switch to Paginated in Reading settings (Aa) to turn pages by tapping the left/right edges or using arrow keys.',
+      'Tap the center of the page to hide or show controls, open Contents, or jump anywhere via Search.',
   },
   {
     Icon: Highlighter,

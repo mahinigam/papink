@@ -265,37 +265,6 @@
   margin-top: 0.5em;
 }
 
-.reader-paginated {
-  position: absolute;
-  inset: 0;
-  z-index: auto;
-  overflow-x: hidden;
-  overflow-y: hidden;
-  overscroll-behavior: none;
-}
-
-.reader-prose-paginated {
-  height: 100%;
-  box-sizing: border-box;
-  margin: 0;
-  max-width: none;
-  padding: clamp(3.1rem, 7vh, 4.5rem) var(--page-pad-x, 28px)
-    clamp(3.1rem, 7vh, 4.5rem);
-  column-width: var(--page-col-width, 600px);
-  column-gap: calc(var(--page-pad-x, 28px) * 2);
-  column-fill: auto;
-  font-family: var(--font-read, var(--font-reading));
-  font-size: var(--reader-font-size, 19px);
-  line-height: var(--reader-line-height, 1.7);
-  font-weight: 400;
-  letter-spacing: 0.002em;
-  color: var(--ink);
-  font-variant-ligatures: common-ligatures;
-  font-optical-sizing: auto;
-  text-rendering: optimizeLegibility;
-  overflow-wrap: break-word;
-}
-
 /* ------------------------------------------------------------------ */
 /* Bookmark ribbon & Focus ruler                                       */
 /* ------------------------------------------------------------------ */
