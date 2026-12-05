@@ -36,7 +36,7 @@ Papink runs completely in your browser and installs as a standalone app on deskt
 2. Tap **⋮ (Menu) → Add to Home screen → Install** (or accept Chrome's install banner).
 3. Launch **Papink** from your home screen—it opens full-screen without a browser bar.
 4. Tap **Drop a book here** to pick any `.epub` or `.pdf` from **Downloads**, **Files**, or **Google Drive**.
-5. **App updates**: Whenever a new version is deployed, Papink fetches it in the background when online and shows a **"A new version is ready."** banner—tap **Reload** to update without losing your books or notes.
+5. **App updates**: Papink checks for updates automatically when returning to the foreground, or you can tap the **Check for updates** button in the Library header (or **Reading settings → App Updates**) to download and install the latest release with a live progress bar—keeping all your books, highlights, and notes safe.
 
 ---
 
