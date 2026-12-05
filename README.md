@@ -1,32 +1,84 @@
-# React + TypeScript + Vite
+# Papink
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**A quiet, offline-first e-reader for EPUB and PDF books, rendered as paper and ink.**
 
-Currently, two official plugins are available:
+Papink runs completely in your browser and installs as a standalone app on desktop and Android. Your books, reading progress, bookmarks, highlights, and margin notes never leave your device.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Authentic Front-Lit E-Ink Physics**: Five tactile paper stocks (`Carta`, `Cream`, `Kraft`, `Sage`, `Night`) with Weber–Fechner frontlight response, bezel LED diffusion, subtle paper grain, ink-bleed typography, and smooth circadian evening warmth.
+- **Kobo & Kindle Ergonomics**:
+  - **Paginated reading** (default) with left/right tap zones, keyboard page turns, and subtle e-ink refresh flashes—or switch to **Scroll** mode anytime.
+  - **Left-edge brightness swipe** to dim or brighten on the fly without leaving your page.
+  - **Quick Light Popover** (`Sun` icon) with **Daylight**, **Lamp**, and **Bedtime** presets.
+  - **Pace tracking**: tap the bottom progress readout to cycle between `%`, time left in chapter, and time left in book.
+- **Study & Deep Reading Tools**:
+  - **Highlights & Margin Notes** in EPUBs (4 ink/highlighter tints) with a **Notebook** drawer and one-click **Markdown export** (`.md`).
+  - **Bookmarks** with a physical top-right silk ribbon indicator.
+  - **In-Book Search** across all EPUB chapters and PDF pages, plus **PDF Outline (Contents)**.
+  - Optional **Focus Ruler** and **Anchor (Bionic) Reading** toggles in **Reading settings** (`Aa`).
 
-## Expanding the Oxlint configuration
+---
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Onboarding & Usage Guide
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+### 1. Desktop / Laptop (Chrome, Edge, Safari)
+1. Open the app URL in your browser.
+2. **Try it immediately**: Click **Try a sample book** on the empty shelf to load *The Quiet Cartographer* and see the **Welcome to Papink** quick guide, or drag and drop any `.epub` or `.pdf` file onto the shelf.
+3. **Install as a standalone app** (optional, Chrome/Edge): Click the **Install** icon on the right side of the address bar. Once `"Papink is ready offline."` appears, Papink works offline even with no internet connection.
+
+### 2. Android Phone (Installed PWA)
+1. Open your deployed HTTPS URL in **Chrome on Android**.
+2. Tap **⋮ (Menu) → Add to Home screen → Install** (or accept Chrome's install banner).
+3. Launch **Papink** from your home screen—it opens full-screen without a browser bar.
+4. Tap **Drop a book here** to pick any `.epub` or `.pdf` from **Downloads**, **Files**, or **Google Drive**.
+5. **App updates**: Whenever a new version is deployed, Papink fetches it in the background when online and shows a **"A new version is ready."** banner—tap **Reload** to update without losing your books or notes.
+
+---
+
+## Controls & Shortcuts
+
+| Action | Touch / Mouse | Keyboard |
+| --- | --- | --- |
+| Turn page (Paginated) | Tap left `24%` or right `24%` | `←` / `→` / `Space` / `PageUp` / `PageDown` |
+| Toggle reader toolbar | Tap center of page | `Escape` (closes open sheets/popovers) |
+| Adjust frontlight | Slide up/down along the **left edge** | `Alt + ↑` / `Alt + ↓` |
+| Quick light presets | Tap **Sun** icon in top bar | — |
+| Highlight / Margin note | Select text in an EPUB | — |
+| Switch pace readout | Tap `%` in bottom footer | — |
+
+---
+
+## Privacy & Local Storage
+
+- **No accounts, no cloud sync, no file uploads.**
+- Books, covers, bookmarks, highlights, and notes are stored locally in your browser's **IndexedDB** (`papink`).
+- Reading preferences are persisted locally in `localStorage`.
+
+---
+
+## Development & Deployment
+
+```bash
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+
+# Lint and build for production (includes PWA Service Worker)
+npm run lint && npm run build
+
+# Preview production build locally
+npx vite preview --port 4173
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+### Deploying to Vercel
+Import the repository in Vercel with:
+- **Framework Preset**: `Vite`
+- **Build Command**: `npm run build`
+- **Output Directory**: `dist`
+
+`vercel.json` is pre-configured so `/sw.js` and `/manifest.webmanifest` revalidate cleanly on every deployment.
