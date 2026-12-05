@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BookA, Copy, MessageSquarePlus, Trash2, X } from 'lucide-react'
+import { usePaperTheme } from '../hooks/usePaperTheme'
 import type { Annotation, HighlightColor } from '../types'
 
 const COLORS: { id: HighlightColor; label: string; swatch: string }[] = [
@@ -43,6 +44,7 @@ export function SelectionBar({
   onDefine,
   onClose,
 }: SelectionBarProps) {
+  const { style } = usePaperTheme()
   const initialNote =
     target.kind === 'existing' ? (target.annotation.note ?? '') : ''
   const [editingNote, setEditingNote] = useState(false)
@@ -70,7 +72,7 @@ export function SelectionBar({
   return (
     <div
       className="selection-bar"
-      style={{ left: `${left}px`, top: `${top}px` }}
+      style={{ ...style, left: `${left}px`, top: `${top}px` }}
       role="toolbar"
       aria-label="Text selection actions"
       onPointerDown={(e) => e.stopPropagation()}

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { BookA, Download, Search, Trash2, X } from 'lucide-react'
+import { usePaperTheme } from '../hooks/usePaperTheme'
 import { useDictionary } from '../store/dictionary'
 import type { DictLookupResult } from '../types'
 
@@ -37,6 +38,7 @@ function DictionaryDialogContent({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  const { style } = usePaperTheme()
   const [query, setQuery] = useState(initialWord)
   const [result, setResult] = useState<DictLookupResult | null>(null)
   const [searched, setSearched] = useState(false)
@@ -92,6 +94,7 @@ function DictionaryDialogContent({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      style={style}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === ref.current) onClose()

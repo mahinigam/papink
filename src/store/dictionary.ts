@@ -58,7 +58,7 @@ export const useDictionary = create<DictionaryState>((set, get) => ({
     set({ status: 'checking', error: null })
     try {
       const meta = await getDictMeta()
-      if (meta) {
+      if (meta && meta.version === 'oewn-2025+-v2') {
         set({
           status: 'ready',
           progress: 1,

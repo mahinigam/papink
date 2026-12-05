@@ -113,7 +113,13 @@ export async function lookupInShards(
   rawWord: string,
   loadShard: (shard: string) => Promise<Record<string, DictRecord> | undefined>,
 ): Promise<DictLookupResult | null> {
+  const exact = rawWord
+    .trim()
+    .replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '')
   const candidates = candidateLemmas(rawWord)
+  if (exact && !candidates.includes(exact)) {
+    candidates.unshift(exact)
+  }
   if (candidates.length === 0) return null
 
   const shardCache = new Map<string, Record<string, DictRecord> | undefined>()
