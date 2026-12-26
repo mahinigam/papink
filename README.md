@@ -1,5 +1,15 @@
 # Papink
 
+<p align="center">
+  <a href="https://papink.vercel.app">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/papink-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/papink-light.svg" />
+      <img alt="papink — adaptive editorial SVG plate" src="./assets/papink-light.svg" width="100%" />
+    </picture>
+  </a>
+</p>
+
 **A quiet, offline-first e-reader for EPUB and PDF books, rendered as paper and ink.**
 
 **Live app:** https://papink.vercel.app
